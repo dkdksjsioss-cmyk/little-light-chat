@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>微光聊天室</title>
+<style>
+:root{--bg:#0b1020;--panel:#111a2d;--panel2:#172238;--line:#26344d;--text:#edf2fb;--muted:#9aa9c1;--accent:#8b9cfb;--green:#75d6b0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#101a2d);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1180px;margin:auto;min-height:100vh;padding:22px;display:grid;grid-template-columns:340px 1fr;gap:18px}
+.sidebar,.chat{background:rgba(17,26,45,.94);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-height:calc(100vh - 44px)}
+.sidebar{display:flex;flex-direction:column}.brand{padding:22px 20px 15px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:20px}.logo-mark{width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,#8b9cfb,#75d6b0);display:grid;place-items:center;color:#10172a;font-weight:900}
+.sub{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;padding:0 16px 15px}.btn{background:var(--accent);color:#10172a;padding:10px 13px;border-radius:12px;font-weight:700}.btn.secondary{background:#24324c;color:var(--text)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.search{margin:0 16px 14px;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--muted)}
+.section{padding:5px 19px 9px;color:var(--muted);font-size:12px;letter-spacing:.08em}
+.room{display:flex;gap:12px;align-items:center;padding:13px 17px;cursor:pointer;border-top:1px solid rgba(38,52,77,.5)}.room.active{background:#1b2942}.avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#121a2b;background:linear-gradient(135deg,#f5c58c,#e58ca8);position:relative}.avatar.blue{background:linear-gradient(135deg,#9ac8f5,#8c9df5)}.avatar.green{background:linear-gradient(135deg,#a4e5c5,#8ac5c9)}.avatar.purple{background:linear-gradient(135deg,#c7a7f5,#8f9df5)}.avatar.group:after{content:"";position:absolute;right:-1px;bottom:0;width:13px;height:13px;border-radius:50%;background:#75d6b0;border:2px solid var(--panel)}
+.room-info{min-width:0;flex:1}.room-title{font-weight:700}.preview{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.room-time{font-size:11px;color:var(--muted);align-self:flex-start}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:15px 18px;color:var(--muted);font-size:12px;line-height:1.6}
+.chat{display:flex;flex-direction:column}.chat-head{padding:17px 21px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.chat-head .avatar{width:42px;height:42px;flex-basis:42px}.head-info{flex:1}.head-info strong{display:block}.head-info span{font-size:12px;color:var(--muted)}.head-actions{display:flex;gap:8px}
+.notice{margin:15px auto 0;background:#1b2b35;border:1px solid #31554f;color:#b9f1d9;border-radius:20px;padding:7px 12px;font-size:11px}
+.messages{padding:22px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:15px}.day{text-align:center;color:var(--muted);font-size:11px;margin:3px 0 8px}
+.msg{max-width:min(76%,470px);display:flex;flex-direction:column;gap:5px}.msg.mine{align-self:flex-end;align-items:flex-end}.msg.theirs{align-self:flex-start}.bubble{padding:11px 14px;border-radius:17px;background:#24334d;line-height:1.5}.mine .bubble{background:#6679d9;color:white;border-bottom-right-radius:5px}.theirs .bubble{border-bottom-left-radius:5px}.meta{font-size:10px;color:var(--muted);display:flex;gap:8px;align-items:center}.composer{border-top:1px solid var(--line);padding:15px 17px;display:flex;gap:9px;align-items:center}.composer input{flex:1;min-width:0;background:#0d1628;border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--text);outline:none}.iconbtn{width:42px;height:42px;border-radius:13px;background:#24324c;color:var(--text);font-size:18px}.send{background:var(--accent);color:#10172a;font-weight:900}
+.empty{margin:auto;text-align:center;padding:30px;color:var(--muted)}.empty .big{font-size:42px;margin-bottom:12px}
+.modal-back{position:fixed;inset:0;background:#050914c9;display:none;place-items:center;padding:18px;z-index:5}.modal-back.show{display:grid}.modal{width:min(440px,100%);background:#121d31;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 80px #0008}.modal h2{margin:0 0 7px;font-size:20px}.modal p{color:var(--muted);font-size:13px;line-height:1.6}.modal input{width:100%;background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);margin:8px 0 14px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.hint{color:var(--muted);font-size:11px;margin-top:12px}
+@media(max-width:760px){.app{display:block;padding:0;min-height:100vh}.sidebar,.chat{border-radius:0;border:0;min-height:100vh}.chat{display:none}.app.chat-open .sidebar{display:none}.app.chat-open .chat{display:flex}.sidebar{min-height:100vh}.chat-head{padding:13px}.messages{padding:17px}.back{display:inline-block!important}.head-actions .wide{display:none}}
+.back{display:none;background:transparent;color:var(--text);font-size:20px;padding:4px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo"><div class="logo-mark">微</div>微光聊天室</div><span class="sub">PRIVATE MESSAGES</span></div>
+  <div class="actions"><button class="btn" id="newRoom">＋ 建立聊天室</button><button class="btn secondary" id="joinRoom">加入邀請</button></div>
+  <div class="search">⌕　搜尋聊天室</div>
+  <div class="section">最近聊天</div>
+  <div id="roomList">
+   <div class="room active" data-room="r1"><div class="avatar blue">小林</div><div class="room-info"><div class="room-title">小林</div><div class="preview">晚點再跟你說！</div></div><div class="room-time">21:45</div></div>
+   <div class="room" data-room="r2"><div class="avatar green group">週末小隊</div><div class="room-info"><div class="room-title">週末小隊</div><div class="preview">阿哲：星期六幾點？</div></div><div class="room-time">20:18</div></div>
+   <div class="room" data-room="r3"><div class="avatar purple">阿哲</div><div class="room-info"><div class="room-title">阿哲</div><div class="preview">收到，謝啦</div></div><div class="room-time">昨天</div></div>
+  </div>
+  <div class="sidebar-foot">🔒 邀請制聊天室<br>訊息預計於每位成員閱讀後 24 小時到期。<br><span style="opacity:.7">目前為介面預覽，尚未連接真實傳訊服務。</span></div>
+ </aside>
+ <main class="chat">
+  <header class="chat-head">
+   <button class="back" id="back">‹</button>
+   <div class="avatar blue" id="headAvatar">小林</div>
+   <div class="head-info"><strong id="headName">小林</strong><span id="headMembers">私人聊天室 · 2 位成員</span></div>
+   <div class="head-actions"><button class="btn secondary wide" id="inviteBtn">邀請成員</button><button class="iconbtn" title="聊天室資訊" id="infoBtn">ⓘ</button></div>
+  </header>
+  <div class="notice">◷　訊息在閱讀後 24 小時自動到期</div>
+  <section class="messages" id="messages">
+   <div class="day">今天</div>
+   <div class="msg theirs"><div class="bubble">今天有空嗎？想跟你討論一下週末的安排。</div><div class="meta">小林 · 21:30　　閱讀後 24 小時到期</div></div>
+   <div class="msg mine"><div class="bubble">有啊，晚點再跟你說！</div><div class="meta">21:32　✓✓</div></div>
+   <div class="msg theirs"><div class="bubble">好，沒問題 🙂</div><div class="meta">小林 · 21:45　　閱讀後 24 小時到期</div></div>
+  </section>
+  <form class="composer" id="composer"><button type="button" class="iconbtn" id="scheduleBtn" title="預約傳送">◷</button><input id="messageInput" placeholder="輸入訊息……" autocomplete="off"><button class="iconbtn send" type="submit">➤</button></form>
+ </main>
+</div>
+<div class="modal-back" id="modalBack"><div class="modal"><h2 id="modalTitle">建立聊天室</h2><p id="modalDesc">輸入聊天室名稱，建立後可產生邀請連結。</p><input id="modalInput" placeholder="聊天室名稱"><div class="modal-actions"><button class="btn ghost" id="cancelModal">取消</button><button class="btn" id="confirmModal">確定</button></div><div class="hint" id="modalHint"></div></div></div>
+<script>
+const app=document.getElementById('app'), list=document.getElementById('roomList'), messages=document.getElementById('messages');
+let current='r1', modalMode='new', rooms={
+ r1:{name:'小林',avatar:'小林',kind:'blue',members:'私人聊天室 · 2 位成員'},
+ r2:{name:'週末小隊',avatar:'週末',kind:'green group',members:'群組聊天室 · 4 位成員'},
+ r3:{name:'阿哲',avatar:'阿哲',kind:'purple',members:'私人聊天室 · 2 位成員'}
+};
+function openRoom(id){current=id;const r=rooms[id];document.querySelectorAll('.room').forEach(x=>x.classList.toggle('active',x.dataset.room===id));document.getElementById('headName').textContent=r.name;document.getElementById('headMembers').textContent=r.members;const a=document.getElementById('headAvatar');a.className='avatar '+r.kind;a.textContent=r.avatar;app.classList.add('chat-open');}
+list.addEventListener('click',e=>{const item=e.target.closest('.room');if(item)openRoom(item.dataset.room)});
+document.getElementById('back').onclick=()=>app.classList.remove('chat-open');
+function showModal(mode){modalMode=mode;const title=document.getElementById('modalTitle'),desc=document.getElementById('modalDesc'),input=document.getElementById('modalInput'),hint=document.getElementById('modalHint');if(mode==='new'){title.textContent='建立聊天室';desc.textContent='輸入聊天室名稱。建立後可產生邀請連結。';input.placeholder='例如：週末聊天';hint.textContent='此版本先展示介面；邀請連結功能會在後續接上。';}else if(mode==='join'){title.textContent='加入聊天室';desc.textContent='貼上朋友傳給你的邀請連結。';input.placeholder='貼上邀請連結';hint.textContent='真正的邀請驗證會在後端完成。';}else if(mode==='invite'){title.textContent='邀請成員';desc.textContent='之後可以複製專屬邀請連結，傳給朋友。';input.placeholder='邀請連結尚未產生';hint.textContent='正式版會加入連結期限與撤銷功能。';}else{title.textContent='預約傳送';desc.textContent='設定訊息內容與預計傳送時間。';input.placeholder='預約功能將於下一階段啟用';hint.textContent='正式版會由伺服器準時傳送，不依賴手機保持開啟。';}input.value='';document.getElementById('modalBack').classList.add('show');}
+document.getElementById('newRoom').onclick=()=>showModal('new');document.getElementById('joinRoom').onclick=()=>showModal('join');document.getElementById('inviteBtn').onclick=()=>showModal('invite');document.getElementById('scheduleBtn').onclick=()=>showModal('schedule');document.getElementById('infoBtn').onclick=()=>showModal('invite');
+document.getElementById('cancelModal').onclick=()=>document.getElementById('modalBack').classList.remove('show');
+document.getElementById('confirmModal').onclick=()=>{if(modalMode==='new'){const name=document.getElementById('modalInput').value.trim();if(!name)return;const id='r'+Date.now();rooms[id]={name,avatar:name.slice(0,2),kind:'purple',members:'群組聊天室 · 1 位成員'};const el=document.createElement('div');el.className='room';el.dataset.room=id;el.innerHTML='<div class="avatar purple"></div><div class="room-info"><div class="room-title"></div><div class="preview">聊天室已建立</div></div><div class="room-time">現在</div>';el.querySelector('.avatar').textContent=name.slice(0,2);el.querySelector('.room-title').textContent=name;list.prepend(el);openRoom(id);}document.getElementById('modalBack').classList.remove('show');};
+document.getElementById('composer').onsubmit=e=>{e.preventDefault();const input=document.getElementById('messageInput'),v=input.value.trim();if(!v)return;const wrap=document.createElement('div');wrap.className='msg mine';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=v;const meta=document.createElement('div');meta.className='meta';meta.textContent='現在　✓';wrap.append(bubble,meta);messages.append(wrap);input.value='';messages.scrollTop=messages.scrollHeight;};
+</script>
+</body></html>
