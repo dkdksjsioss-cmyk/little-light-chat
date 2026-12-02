@@ -66,6 +66,13 @@ $('roomOptions').onclick=()=>{const r=activeRoom();if(!r)return alert('目前沒
 const hash=new URLSearchParams(location.hash.slice(1));if(hash.has('join')){try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(hash.get('join'))))));if(!state.rooms.some(r=>r.id===d.id)){state.rooms.push({id:makeId(),name:d.name,messages:[]})}state.active=state.rooms.at(-1).id;save();history.replaceState(null,'',location.pathname)}catch{}}
 if(!state.rooms.length){const r={id:makeId(),name:'我的聊天室',messages:[]};state.rooms.push(r);state.active=r.id;save()}
 render();
+from pathlib import Path
+src = Path("/mnt/data/little-light-chat-new.html")
+dst = Path("/mnt/data/index.html")
+dst.write_bytes(src.read_bytes())
+print(f"已重新整理成 GitHub Pages 首頁檔名：{dst}（{dst.stat().st_size} bytes）")
+
 </script>
 </body>
 </html>
+
